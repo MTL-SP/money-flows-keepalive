@@ -1,0 +1,19 @@
+name: Keep Render API awake
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # every 10 minutes (GitHub may delay this under load)
+  workflow_dispatch:          # lets you run it by hand too
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /health and wait out the cold start
+        run: |
+          curl -fsSL \
+            --max-time 150 \
+            --retry 3 \
+            --retry-delay 15 \
+            --retry-all-errors \
+            https://money-flows-api.onrender.com/health
